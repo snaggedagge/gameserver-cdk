@@ -33,6 +33,8 @@ public class GameServerStack extends Stack {
 
     private final IBucket scriptBucket;
 
+    private final SecurityGroup securityGroup;
+
     private final AutoScalingGroup autoScalingGroup;
 
     private final UserData userData = UserData.forLinux();
@@ -91,6 +93,7 @@ public class GameServerStack extends Stack {
                 .vpc(vpc)
                 .allowAllOutbound(true)
                 .build();
+        this.securityGroup = instanceSecurityGroup;
 
         game.getPorts().forEach(port -> instanceSecurityGroup.addIngressRule(Peer.anyIpv4(), port));
 
