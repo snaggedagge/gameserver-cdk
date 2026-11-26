@@ -16,6 +16,11 @@
             transform: scale(1.05);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
+        .status-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
     </style>
 </head>
 <body>
@@ -29,20 +34,121 @@
     <div id="game-container" class="row">
         <!-- Game boxes will be loaded here -->
     </div>
+
+    <h4 class="mt-4">Costs and game time</h4>
+    <p id="stats-info" class="text-muted small">Loading...</p>
+    <div class="table-responsive">
+        <table id="stats-table" class="table table-sm table-bordered" style="display: none">
+            <thead id="stats-head"></thead>
+            <tbody id="stats-body"></tbody>
+        </table>
+    </div>
 </div>
 
 <script>
+    // How long a server is shown as "starting" after pressing start, if it does not answer yet
+    var STARTING_GRACE_MS = 10 * 60 * 1000;
+    var STATUS_TIMEOUT_MS = 3000;
+    var STATUS_POLL_MS = 15000;
+
+    function esc(text) {
+        return $('<div>').text(text == null ? '' : text).html();
+    }
+
+    function storageGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function storageSet(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+    }
+
+    function startedRecently(gameId) {
+        var started = parseInt(storageGet('started-' + gameId), 10);
+        return !isNaN(started) && Date.now() - started < STARTING_GRACE_MS;
+    }
+
+    function setBadge(gameId, type, text) {
+        $('.game-box[data-id="' + gameId + '"] .status-badge')
+            .attr('class', 'status-badge badge badge-' + type)
+            .text(text);
+    }
+
+    function pollStatus(game) {
+        if (!game.statusUrl) {
+            setBadge(game.id, 'light', 'unknown');
+            return;
+        }
+        $.ajax({ url: game.statusUrl, dataType: 'json', timeout: STATUS_TIMEOUT_MS })
+            .done(function(status) {
+                if (status.status === 'running') {
+                    var players = status.maxPlayers ? status.players + '/' + status.maxPlayers : status.players;
+                    setBadge(game.id, 'success', 'running - ' + players + ' players');
+                } else {
+                    setBadge(game.id, 'warning', 'starting');
+                }
+            })
+            .fail(function() {
+                // No answer means stopped, or booting and not serving the API yet
+                if (startedRecently(game.id)) {
+                    setBadge(game.id, 'warning', 'starting');
+                } else {
+                    setBadge(game.id, 'secondary', 'offline');
+                }
+            });
+    }
+
+    function renderStats(stats, games) {
+        var names = {};
+        games.forEach(function(g) { names[g.id] = g.name; });
+
+        var head = '<tr><th>Server</th>';
+        stats.months.forEach(function(m) { head += '<th class="text-right">' + esc(m) + '</th>'; });
+        head += '<th class="text-right">Total</th></tr>';
+        $('#stats-head').html(head);
+
+        var body = '';
+        var totalsCost = stats.months.map(function() { return 0; });
+        var totalsHours = stats.months.map(function() { return 0; });
+        Object.keys(stats.servers).sort().forEach(function(id) {
+            var server = stats.servers[id];
+            var cost = server.cost || [];
+            var hours = server.hours || [];
+            var sumCost = 0, sumHours = 0;
+            body += '<tr><td>' + esc(names[id] || id) + '</td>';
+            stats.months.forEach(function(m, i) {
+                var c = cost[i] || 0, h = hours[i] || 0;
+                sumCost += c; sumHours += h;
+                totalsCost[i] += c; totalsHours[i] += h;
+                body += '<td class="text-right">' + c.toFixed(2) + ' $<br><small class="text-muted">' + h.toFixed(0) + ' h</small></td>';
+            });
+            body += '<td class="text-right font-weight-bold">' + sumCost.toFixed(2) + ' $<br><small class="text-muted">' + sumHours.toFixed(0) + ' h</small></td></tr>';
+        });
+        body += '<tr class="font-weight-bold"><td>All</td>';
+        var allCost = 0, allHours = 0;
+        stats.months.forEach(function(m, i) {
+            allCost += totalsCost[i]; allHours += totalsHours[i];
+            body += '<td class="text-right">' + totalsCost[i].toFixed(2) + ' $<br><small class="text-muted">' + totalsHours[i].toFixed(0) + ' h</small></td>';
+        });
+        body += '<td class="text-right">' + allCost.toFixed(2) + ' $<br><small class="text-muted">' + allHours.toFixed(0) + ' h</small></td></tr>';
+        $('#stats-body').html(body);
+        $('#stats-table').show();
+        $('#stats-info').text('Total cost (all resources) and EC2 hours per server. Updated weekly, last updated ' +
+            new Date(stats.generated).toLocaleDateString() + '. Current month is incomplete.');
+    }
+
     $(document).ready(function() {
         $.getJSON('games-1.json', function(games) {
             games.forEach(function(game) {
                 $('#game-container').append(
                     '<div class="col-md-4 mb-3">' +
-                    '<div class="card game-box">' +
-                    '<img src="' + game.logo + '" class="card-img-top" alt="' + game.name + '">' +
+                    '<div class="card game-box" data-id="' + esc(game.id) + '">' +
+                    '<span class="status-badge badge badge-light">checking...</span>' +
+                    '<img src="' + esc(game.logo) + '" class="card-img-top" alt="' + esc(game.name) + '">' +
                     '<div class="card-body">' +
-                    '<h5 class="card-title">' + game.name + '</h5>' +
-                    '<p class="card-text">Hostname: ' + game.hostname + '</p>' +
-                    '<p class="card-text">Id: ' + game.id + '</p>' +
+                    '<h5 class="card-title">' + esc(game.name) + '</h5>' +
+                    '<p class="card-text">Hostname: ' + esc(game.hostname) + '</p>' +
+                    '<p class="card-text">Id: ' + esc(game.id) + '</p>' +
                     '</div>' +
                     '</div>' +
                     '</div>'
@@ -50,15 +156,26 @@
             });
 
             $('.game-box').click(function() {
-                var gameId = $(this).find('.card-text').last().text().split(': ')[1];
+                var gameId = $(this).data('id');
                 var password = prompt('Please enter the password:');
                 if (password) {
                     $.get('https://game-management-api.dkarlsso.com/start', { id: gameId, password: password }, function(response) {
+                        storageSet('started-' + gameId, String(Date.now()));
+                        setBadge(gameId, 'warning', 'starting');
                         alert('Game started successfully!');
                     }).fail(function() {
                         alert('Failed to start the game.');
                     });
                 }
+            });
+
+            games.forEach(pollStatus);
+            setInterval(function() { games.forEach(pollStatus); }, STATUS_POLL_MS);
+
+            $.getJSON('stats.json', function(stats) {
+                renderStats(stats, games);
+            }).fail(function() {
+                $('#stats-info').text('No statistics available yet. They are updated weekly.');
             });
         });
     });
