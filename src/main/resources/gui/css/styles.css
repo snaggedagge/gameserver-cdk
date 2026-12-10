@@ -1,0 +1,177 @@
+:root {
+    --bg: #f4f5f7; --bg-grad: none; --surface: #ffffff; --surface-2: #eceef2;
+    --text: #1c2030; --muted: #667085; --border: #d9dde5;
+    --accent: #3b5bdb; --accent-text: #ffffff;
+    --ok: #1f9d55; --warn: #c77d00; --off: #8a94a6;
+    --shadow: 0 1px 3px rgba(20, 25, 40, .08), 0 8px 24px rgba(20, 25, 40, .06);
+    --radius: 14px; color-scheme: light;
+}
+[data-theme="dark"] {
+    --bg: #0f1218; --surface: #181c25; --surface-2: #222836;
+    --text: #e8ebf2; --muted: #8f99ad; --border: #2b3242;
+    --accent: #7b93ff; --accent-text: #0f1218;
+    --ok: #4cd08a; --warn: #f0b441; --off: #6b7589;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+}
+[data-theme="halloween"] {
+    --bg: #15101f;
+    --bg-grad: radial-gradient(1000px 500px at 50% -10%, #4a2a07 0%, transparent 70%);
+    --surface: #211a30; --surface-2: #2d2442;
+    --text: #f5ead9; --muted: #b8a8d0; --border: #43345f;
+    --accent: #ff7a1a; --accent-text: #1a1020;
+    --ok: #8be28b; --warn: #ffc247; --off: #8f82a6;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+}
+[data-theme="summer"] {
+    --bg: #fff8e6;
+    --bg-grad: radial-gradient(1000px 500px at 50% -10%, #ffe08a 0%, transparent 70%);
+    --surface: #ffffff; --surface-2: #e8f6fb;
+    --text: #1d3a4a; --muted: #5f7f8f; --border: #bfe3ee;
+    --accent: #0a9bc4; --accent-text: #ffffff;
+    --ok: #1f9d55; --warn: #d97b00; --off: #8aa5b2;
+    --shadow: 0 1px 3px rgba(10, 100, 130, .1), 0 8px 24px rgba(10, 100, 130, .1);
+    color-scheme: light;
+}
+[data-theme="easter"] {
+    --bg: #fbf6ff;
+    --bg-grad: radial-gradient(1000px 500px at 50% -10%, #e6f7d9 0%, transparent 70%);
+    --surface: #ffffff; --surface-2: #f3ecfb;
+    --text: #3a2f4b; --muted: #7d7192; --border: #e2d6f1;
+    --accent: #9b5de5; --accent-text: #ffffff;
+    --ok: #2e9e5b; --warn: #d98a00; --off: #a79db8;
+    --shadow: 0 1px 3px rgba(90, 60, 130, .08), 0 8px 24px rgba(90, 60, 130, .1);
+    color-scheme: light;
+}
+[data-theme="christmas"] {
+    --bg: #0e2a1f;
+    --bg-grad: radial-gradient(1200px 500px at 50% -10%, #1d5a3f 0%, transparent 70%);
+    --surface: #153a2b; --surface-2: #1d4a38;
+    --text: #fdf6e3; --muted: #b9d3c4; --border: #2f6a50;
+    --accent: #e63946; --accent-text: #ffffff;
+    --ok: #8be28b; --warn: #ffd166; --off: #8fb3a0;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background: var(--bg) var(--bg-grad) no-repeat;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    transition: background-color .25s, color .25s;
+}
+header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    max-width: 1100px; margin: 0 auto; padding: 20px 20px 8px;
+}
+h1 { font-size: 1.4rem; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; margin: 0 0 4px; }
+main { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+.lead { color: var(--muted); margin: 4px 0 20px; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+.theme-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: var(--shadow);
+}
+.theme-btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.card {
+    position: relative; display: flex; flex-direction: column; text-align: left; padding: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; transition: transform .15s, border-color .15s;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.card:active { transform: translateY(0); }
+.card[disabled] { opacity: .7; cursor: progress; transform: none; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2); display: block; }
+.card .body { padding: 14px 16px 16px; }
+.card .name { font-weight: 600; font-size: 1.05rem; }
+.card .host { color: var(--muted); font-size: .88rem; word-break: break-all; }
+.card .cta { margin-top: 10px; font-size: .85rem; color: var(--accent); font-weight: 600; }
+
+.badge {
+    position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+    background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+}
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--off); }
+.badge.running::before { background: var(--ok); }
+.badge.starting::before { background: var(--warn); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+
+section.stats { margin-top: 40px; }
+.table-wrap {
+    overflow-x: auto; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+}
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 14px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 600; font-size: .82rem; border-bottom: 1px solid var(--border); }
+tbody tr + tr td { border-top: 1px solid var(--border); }
+tfoot td, td.total { font-weight: 700; }
+tfoot td { border-top: 2px solid var(--border); }
+td small { display: block; color: var(--muted); font-weight: 400; }
+.muted { color: var(--muted); font-size: .88rem; }
+
+dialog {
+    width: min(92vw, 380px); padding: 22px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog h2 { margin-bottom: 12px; }
+dialog input {
+    width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+}
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+
+#toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0;
+    padding: 10px 18px; border-radius: 999px; background: var(--text); color: var(--bg);
+    box-shadow: var(--shadow); pointer-events: none; transition: .25s; max-width: 90vw;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Falling snow, christmas theme only */
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none; overflow: hidden; }
+[data-theme="christmas"] #snow { display: block; }
+[data-theme="easter"] #snow { display: block; }
+[data-theme="summer"] #snow { display: block; }
+[data-theme="halloween"] #snow { display: block; }
+#snow .spook { display: none; }
+[data-theme="halloween"] #snow .spook { display: block; }
+[data-theme="halloween"] #snow .flake, [data-theme="halloween"] #snow .egg, [data-theme="halloween"] #snow .sun { display: none; }
+#snow .sun { display: none; }
+[data-theme="summer"] #snow .sun { display: block; }
+[data-theme="summer"] #snow .flake, [data-theme="summer"] #snow .egg { display: none; }
+#snow .egg { display: none; }
+[data-theme="easter"] #snow .egg { display: block; }
+[data-theme="easter"] #snow .flake { display: none; }
+[data-theme="christmas"] #snow .egg { display: none; }
+header, main { position: relative; z-index: 1; }
+.flake, .egg, .sun, .spook {
+    position: absolute; top: -10px; color: #fff; opacity: .8; animation: fall linear infinite;
+    user-select: none;
+}
+.sun { top: auto; bottom: -30px; animation-name: rise; }
+@keyframes rise { to { transform: translateY(-105vh) translateX(var(--drift)); } }
+@keyframes fall { to { transform: translateY(105vh) translateX(var(--drift)); } }
+[data-theme="christmas"] h1::before { content: "🎄 "; }
+[data-theme="halloween"] h1::before { content: "🎃 "; }
+[data-theme="summer"] h1::before { content: "☀️ "; }
+[data-theme="easter"] h1::before { content: "🐣 "; }
+@media (prefers-reduced-motion: reduce) {
+    .flake, .egg, .sun, .spook, .badge.starting::before { animation: none; }
+    * { transition: none !important; }
+}
