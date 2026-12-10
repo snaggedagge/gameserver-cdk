@@ -83,14 +83,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .card {
-    position: relative; display: flex; flex-direction: column; text-align: left; padding: 0;
+    min-width: 0; position: relative; display: flex; flex-direction: column; text-align: left; padding: 0;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: var(--shadow); overflow: hidden; transition: transform .15s, border-color .15s;
 }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .card:active { transform: translateY(0); }
 .card[disabled] { opacity: .7; cursor: progress; transform: none; }
-.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2); display: block; }
+.card img {
+    display: block; width: 100%; height: 160px; padding: 12px; object-fit: contain;
+    background: var(--surface-2);
+}
 .card .body { padding: 14px 16px 16px; }
 .card .name { font-weight: 600; font-size: 1.05rem; }
 .card .host { color: var(--muted); font-size: .88rem; word-break: break-all; }
